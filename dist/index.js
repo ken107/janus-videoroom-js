@@ -64,8 +64,8 @@ function createVideoRoomSession(server, options) {
             isValid() {
                 return session.isConnected();
             },
-            joinRoom(roomId) {
-                return joinVideoRoom(session, roomId);
+            joinRoom(roomId, joinOptions) {
+                return joinVideoRoom(session, roomId, joinOptions);
             },
             subscribe(roomId, streams, options) {
                 return createVideoRoomSubscriber(session, roomId, streams, options);
@@ -196,7 +196,7 @@ function attachToPlugin(session, plugin) {
         return handle;
     });
 }
-function joinVideoRoom(session, roomId) {
+function joinVideoRoom(session, roomId, joinOptions) {
     return __awaiter(this, void 0, void 0, function* () {
         const cleanup = makeCleanup();
         const callbacks = makeCallbacks();
@@ -232,11 +232,7 @@ function joinVideoRoom(session, roomId) {
             });
             // send the join request
             const response = yield handle.sendAsyncRequest({
-                message: {
-                    request: "join",
-                    ptype: "publisher",
-                    room: roomId,
-                },
+                message: Object.assign(Object.assign({}, joinOptions), { request: "join", ptype: "publisher", room: roomId }),
                 expectResponse: r => r.message.videoroom == "joined" && r.message.room == roomId
             });
             // invoke callback with the initial list of publishers
