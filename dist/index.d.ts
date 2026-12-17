@@ -19,6 +19,12 @@ interface JanusWatchOptions {
     pin?: string;
     media?: string[];
 }
+interface JanusJoinOptions {
+    id?: string | number;
+    display?: string;
+    pin?: string;
+    token?: string;
+}
 interface JanusPublishOptions {
     audiocodec?: string;
     videocodec?: string;
@@ -60,7 +66,7 @@ export interface VideoRoomClient {
 export interface VideoRoomSession {
     eventTarget: ReturnType<typeof makeEventTarget>;
     isValid(): boolean;
-    joinRoom(roomId: string | number): Promise<VideoRoom>;
+    joinRoom(roomId: string | number, joinOptions?: JanusJoinOptions): Promise<VideoRoom>;
     subscribe(roomId: string | number, streams: JanusStreamSpec[], options?: {
         mediaOptions?: JanusMediaOptions;
     }): Promise<VideoRoomSubscriber>;

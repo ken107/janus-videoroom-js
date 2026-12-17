@@ -49,7 +49,7 @@ Check out the [example](https://ken107.github.io/janus-videoroom-js/example.html
 | Property | Description |
 | -------- | ----------- |
 | isValid() | Return whether the session is connected and valid |
-| joinRoom(_roomId_) | Joins a room, returns a VideoRoom object |
+| joinRoom(_roomId_, _joinOptions_) | Joins a room, returns a VideoRoom object. _joinOptions_ (optional) go into the join request: `display`, `id`, `pin`, `token`. A `display` set here names the participant before it publishes, so it shows in `listparticipants` |
 | watch(_mountpointId_, _options_) | Subscribe to a streaming mountpoint, return a StreamingSubscriber object |
 | attachToPlugin() | Attach to the VideoRoom plugin without joining a room, returns a JanusPluginHandleEx object |
 | destroy() | Destroy the session |

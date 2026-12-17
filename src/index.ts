@@ -33,6 +33,13 @@ interface JanusWatchOptions {
     media?: string[]
 }
 
+interface JanusJoinOptions {
+    id?: string|number
+    display?: string
+    pin?: string
+    token?: string
+}
+
 interface JanusPublishOptions {
     audiocodec?: string
     videocodec?: string
@@ -76,7 +83,7 @@ export interface VideoRoomClient {
 export interface VideoRoomSession {
     eventTarget: ReturnType<typeof makeEventTarget>
     isValid(): boolean
-    joinRoom(roomId: string|number): Promise<VideoRoom>
+    joinRoom(roomId: string|number, joinOptions?: JanusJoinOptions): Promise<VideoRoom>
     subscribe(roomId: string|number, streams: JanusStreamSpec[], options?: {mediaOptions?: JanusMediaOptions}): Promise<VideoRoomSubscriber>
     watch(mountPointId: number, options?: {watchOptions?: JanusWatchOptions, mediaOptions?: JanusMediaOptions}): Promise<StreamingSubscriber>
     attachToPlugin(plugin: string): Promise<JanusPluginHandleEx>
@@ -191,8 +198,8 @@ async function createVideoRoomSession(server: string|string[], options?: JanusJS
         isValid() {
             return session.isConnected()
         },
-        joinRoom(roomId) {
-            return joinVideoRoom(session, roomId)
+        joinRoom(roomId, joinOptions) {
+            return joinVideoRoom(session, roomId, joinOptions)
         },
         subscribe(roomId, streams, options) {
             return createVideoRoomSubscriber(session, roomId, streams, options)
@@ -325,7 +332,7 @@ async function attachToPlugin(session: JanusJS.Janus, plugin: string): Promise<J
 
 
 
-async function joinVideoRoom(session: JanusJS.Janus, roomId: string|number): Promise<VideoRoom> {
+async function joinVideoRoom(session: JanusJS.Janus, roomId: string|number, joinOptions?: JanusJoinOptions): Promise<VideoRoom> {
     const cleanup = makeCleanup()
     const callbacks = makeCallbacks()
 
@@ -363,6 +370,7 @@ async function joinVideoRoom(session: JanusJS.Janus, roomId: string|number): Pro
         // send the join request
         const response = await handle.sendAsyncRequest({
             message: {
+                ...joinOptions,
                 request: "join",
                 ptype: "publisher",
                 room: roomId,
