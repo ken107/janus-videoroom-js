@@ -60,7 +60,7 @@ Check out the [example](https://ken107.github.io/janus-videoroom-js/example.html
 | -------- | ----------- |
 | pluginHandle | The JanusPluginHandleEx object associated with this room |
 | onPublisherAdded(_callback_) | Register a callback for when a publisher publishes media to the room |
-| onPublisherRemoved(_callback_) | Register a callback for when a publisher unpublishes |
+| onPublisherRemoved(_callback_) | Register a callback for when a publisher unpublishes, leaves or is kicked. Called once per publisher, with its id |
 | publish(_options_) | Publish my webcam and return a VideoRoomPublisher object |
 | subscribe(_streams_, _options_) | Subscribe to the specified streams and return a VideoRoomSubscriber object |
 | leave() | Leave the room |

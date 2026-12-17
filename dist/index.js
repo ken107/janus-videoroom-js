@@ -214,20 +214,33 @@ function joinVideoRoom(session, roomId, joinOptions) {
                     });
                 });
             });
+            // active publishers announced to us, so a removal is reported once and only for them
+            // (Janus also sends "leaving" for participants that never published)
+            const publisherIds = new Set();
+            const removePublisher = function (publisherId) {
+                if (!publisherIds.delete(publisherId))
+                    return;
+                callbacks.get("onPublisherRemoved")
+                    .then(callback => callback(publisherId))
+                    .catch(console.error);
+            };
             // listen to events and invoke callbacks
             handle.eventTarget.addEventListener("message", function (event) {
                 const message = event.detail.message;
                 if (message.videoroom == "event" && message.room == roomId) {
                     if (message.publishers) {
+                        for (const publisher of message.publishers)
+                            publisherIds.add(publisher.id);
                         callbacks.get("onPublisherAdded")
                             .then(callback => callback(message.publishers))
                             .catch(console.error);
                     }
-                    if (message.unpublished) {
-                        callbacks.get("onPublisherRemoved")
-                            .then(callback => callback(message.unpublished))
-                            .catch(console.error);
-                    }
+                    if (message.unpublished)
+                        removePublisher(message.unpublished);
+                    if (message.leaving)
+                        removePublisher(message.leaving);
+                    if (message.kicked)
+                        removePublisher(message.kicked);
                 }
             });
             // send the join request
@@ -236,6 +249,8 @@ function joinVideoRoom(session, roomId, joinOptions) {
                 expectResponse: r => r.message.videoroom == "joined" && r.message.room == roomId
             });
             // invoke callback with the initial list of publishers
+            for (const publisher of response.message.publishers)
+                publisherIds.add(publisher.id);
             if (response.message.publishers.length) {
                 callbacks.get("onPublisherAdded")
                     .then(callback => callback(response.message.publishers))
